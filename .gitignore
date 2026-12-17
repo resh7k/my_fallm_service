@@ -1,0 +1,33 @@
+# Python
+__pycache__/
+*.py[cod]
+
+# Виртуальное окружение
+.venv/
+
+# Переменные окружения и секреты
+.env
+.env.*
+!.env.example
+
+# Логирование
+logs/
+*.log
+
+# Тестирование
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Инструменты анализа кода
+.ruff_cache/
+.mypy_cache/
+
+# Сборка
+dist/
+build/
+*.egg-info/
+
+# IDE
+.vscode/
+.idea/
