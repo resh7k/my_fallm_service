@@ -4,7 +4,7 @@ from fastapi import FastAPI
 from request_less import LLMClientFactory
 
 from app.config import llm_settings, settings
-from app.routes import health
+from app.routes import chat, health
 
 
 @asynccontextmanager
@@ -64,3 +64,5 @@ async def root():
 
 
 app.include_router(health.router)
+app.include_router(health.router)
+app.include_router(chat.router)
