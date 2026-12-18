@@ -29,6 +29,9 @@ class Settings(BaseSettings):
         hide_input_in_errors=True,
     )
 
+    # Доступные модели
+    available_models: list[str] = Field(default_factory=list)
+
 
 settings = Settings()
 llm_settings = LLMSettings()

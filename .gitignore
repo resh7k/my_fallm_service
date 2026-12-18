@@ -31,3 +31,6 @@ build/
 # IDE
 .vscode/
 .idea/
+
+# Tests
+.tests/

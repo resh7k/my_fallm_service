@@ -1,23 +1,48 @@
-from contextlib import asynccontextmanager
+from contextlib import AsyncExitStack, asynccontextmanager
 
 from fastapi import FastAPI
+from request_less import LLMClientFactory
 
-from app.config import settings
+from app.config import llm_settings, settings
 from app.routes import health
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    # Startup
-    print("Запуск приложения")
-    print("Инициализация ресурсов")
+    print("Инициализация LLM-клиентов")
 
-    try:
+    async with AsyncExitStack() as stack:
+        clients = {}
+
+        # Определяем модель по умолчанию
+        provider, model = LLMClientFactory.resolve(
+            llm_settings,
+            llm_settings.llm_provider,
+        )
+
+        default_model = f"{provider}:{model}"
+
+        # Собираем список моделей без дубликатов
+        targets = dict.fromkeys([default_model, *settings.available_models])
+
+        # Создаём клиентов
+        for target in targets:
+            client = LLMClientFactory.create(
+                settings=llm_settings,
+                target=target,
+            )
+
+            clients[target] = await stack.enter_async_context(client)
+
+        # Сохраняем реестр клиентов
+        app.state.llm_clients = clients
+        app.state.default_model = default_model
+
+        print("Доступные модели:", list(clients))
+
         yield
-    finally:
-        # Shutdown
-        print("Освобождение ресурсов")
-        print("Завершение приложения")
+
+    print("Все LLM-клиенты закрыты")
 
 
 app = FastAPI(
